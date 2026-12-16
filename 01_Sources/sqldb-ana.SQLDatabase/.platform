@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SQLDatabase",
+    "displayName": "sqldb-ana"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b0482f6b-03b7-b571-4966-65b7e8d6535b"
+  }
+}

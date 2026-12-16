@@ -1,0 +1,87 @@
+table dim_clinique
+	lineageTag: f98f059c-ba5d-40b4-8511-c85cf1ad033b
+	sourceLineageTag: [gold].[dim_clinique]
+
+	column clinique_key
+		dataType: int64
+		formatString: 0
+		lineageTag: e266f640-2301-4d11-ac57-f861472f37c7
+		sourceLineageTag: clinique_key
+		summarizeBy: none
+		sourceColumn: clinique_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column clinique_id
+		dataType: int64
+		formatString: 0
+		lineageTag: d85271d4-d065-4b1b-9d07-824b78f9b128
+		sourceLineageTag: clinique_id
+		summarizeBy: none
+		sourceColumn: clinique_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column clinique_code
+		dataType: string
+		lineageTag: 029f8cae-22e8-4c96-9a93-355f3aadff74
+		sourceLineageTag: clinique_code
+		summarizeBy: none
+		sourceColumn: clinique_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column clinique_nom
+		dataType: string
+		lineageTag: e335c1c8-dc7b-47b2-adaf-8fed8f925deb
+		sourceLineageTag: clinique_nom
+		summarizeBy: none
+		sourceColumn: clinique_nom
+
+		annotation SummarizationSetBy = Automatic
+
+	column ville
+		dataType: string
+		lineageTag: 548bf991-cb86-49c9-bf58-9d13e19d7070
+		sourceLineageTag: ville
+		summarizeBy: none
+		sourceColumn: ville
+
+		annotation SummarizationSetBy = Automatic
+
+	column pays
+		dataType: string
+		lineageTag: 38c7a277-5d25-46cc-96c6-97c9812b1dda
+		sourceLineageTag: pays
+		summarizeBy: none
+		sourceColumn: pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 413a1c9e-7308-415f-bd91-f5bc3d690ce2
+		sourceLineageTag: created_at
+		summarizeBy: none
+		sourceColumn: created_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column updated_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6bcc15a3-3de6-4099-ab9a-06b47eaa87ad
+		sourceLineageTag: updated_at
+		summarizeBy: none
+		sourceColumn: updated_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_clinique = entity
+		mode: directLake
+		source
+			entityName: dim_clinique
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_gold'
+

@@ -1,0 +1,124 @@
+table dim_medecin
+	lineageTag: c959a062-ecb5-44df-9716-a8d3d71bde9e
+	sourceLineageTag: [gold].[dim_medecin]
+
+	column medecin_key
+		dataType: int64
+		formatString: 0
+		lineageTag: c4d905f4-59c1-4bba-ac87-7e54d2ddd62c
+		sourceLineageTag: medecin_key
+		summarizeBy: none
+		sourceColumn: medecin_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column medecin_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0fb2e9ef-981c-4b2b-be15-5e1adbd44c15
+		sourceLineageTag: medecin_id
+		summarizeBy: none
+		sourceColumn: medecin_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_id
+		dataType: int64
+		formatString: 0
+		lineageTag: d9748f51-6d95-4564-84eb-5903569a2172
+		sourceLineageTag: service_id
+		summarizeBy: none
+		sourceColumn: service_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column matricule
+		dataType: string
+		lineageTag: 8ba04b2e-2ac1-4763-a4d7-6fa9b3ca948f
+		sourceLineageTag: matricule
+		summarizeBy: none
+		sourceColumn: matricule
+
+		annotation SummarizationSetBy = Automatic
+
+	column prenom
+		dataType: string
+		lineageTag: 72012974-40c1-4562-a806-0b03c9a61c90
+		sourceLineageTag: prenom
+		summarizeBy: none
+		sourceColumn: prenom
+
+		annotation SummarizationSetBy = Automatic
+
+	column nom
+		dataType: string
+		lineageTag: 199a7a14-cd38-40d9-a92f-2fda0ca5f1fb
+		sourceLineageTag: nom
+		summarizeBy: none
+		sourceColumn: nom
+
+		annotation SummarizationSetBy = Automatic
+
+	column nom_complet
+		dataType: string
+		lineageTag: 0319f2e5-955c-4ee4-a054-1718ff82e89e
+		sourceLineageTag: nom_complet
+		summarizeBy: none
+		sourceColumn: nom_complet
+
+		annotation SummarizationSetBy = Automatic
+
+	column specialite
+		dataType: string
+		lineageTag: c07ab7e2-6876-446e-9d56-ede3fa6e2c33
+		sourceLineageTag: specialite
+		summarizeBy: none
+		sourceColumn: specialite
+
+		annotation SummarizationSetBy = Automatic
+
+	column telephone
+		dataType: string
+		lineageTag: 96ca1efd-d8c1-4ad9-a5f0-5fa595cdb85a
+		sourceLineageTag: telephone
+		summarizeBy: none
+		sourceColumn: telephone
+
+		annotation SummarizationSetBy = Automatic
+
+	column email
+		dataType: string
+		lineageTag: 8e4ad111-37de-41ad-8b98-05be49fadf7c
+		sourceLineageTag: email
+		summarizeBy: none
+		sourceColumn: email
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 5f0cbf59-ca3f-402e-b731-6d57eef6d46a
+		sourceLineageTag: created_at
+		summarizeBy: none
+		sourceColumn: created_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column updated_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 79fc9f38-d458-462f-b049-d0f44b28c843
+		sourceLineageTag: updated_at
+		summarizeBy: none
+		sourceColumn: updated_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_medecin = entity
+		mode: directLake
+		source
+			entityName: dim_medecin
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_gold'
+

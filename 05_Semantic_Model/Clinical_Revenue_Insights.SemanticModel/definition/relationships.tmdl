@@ -1,0 +1,24 @@
+relationship 2bd74952-f9d8-7111-0fb9-930c4b6608e9
+	fromColumn: fact_payment.date_payment_key
+	toColumn: dim_date.date_key
+
+relationship d915098f-0eb0-517a-3908-84440a39e876
+	fromColumn: fact_payment.clinique_key
+	toColumn: dim_clinique.clinique_key
+
+relationship 328b1617-cca7-a7c1-2fc4-0e7b171902f5
+	fromColumn: fact_payment.service_key
+	toColumn: dim_service.service_key
+
+relationship 2a15380d-3e08-fe8a-467a-98bcca67d861
+	fromColumn: fact_payment.medecin_key
+	toColumn: dim_medecin.medecin_key
+
+relationship 84ab91a9-3ceb-5daa-fc7c-36db420e523c
+	fromColumn: fact_payment.patient_key
+	toColumn: dim_patient.patient_key
+
+relationship 3733350c-834c-d583-6db8-411db85fa1cd
+	fromColumn: fact_payment.mode_paiement_key
+	toColumn: dim_mode_paiement.mode_paiement_key
+

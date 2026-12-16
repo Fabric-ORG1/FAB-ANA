@@ -1,0 +1,179 @@
+table dim_patient
+	lineageTag: bf32144c-9f19-407e-81f0-40920b8de084
+	sourceLineageTag: [gold].[dim_patient]
+
+	column patient_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 0d67546f-0f0e-485f-9648-357b005eb731
+		sourceLineageTag: patient_key
+		summarizeBy: none
+		sourceColumn: patient_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 7611c5fc-32e6-42dd-b5fa-4704632a7f9f
+		sourceLineageTag: patient_id
+		summarizeBy: none
+		sourceColumn: patient_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column ipp
+		dataType: string
+		lineageTag: 259ea579-5293-4fc5-a541-cf53ae9e7c47
+		sourceLineageTag: ipp
+		summarizeBy: none
+		sourceColumn: ipp
+
+		annotation SummarizationSetBy = Automatic
+
+	column cin
+		dataType: string
+		lineageTag: f2f5a883-9e37-4a97-b944-a5270a83428d
+		sourceLineageTag: cin
+		summarizeBy: none
+		sourceColumn: cin
+
+		annotation SummarizationSetBy = Automatic
+
+	column prenom
+		dataType: string
+		lineageTag: b1684438-2f5f-4c38-a4b9-f0d92539ed0a
+		sourceLineageTag: prenom
+		summarizeBy: none
+		sourceColumn: prenom
+
+		annotation SummarizationSetBy = Automatic
+
+	column nom
+		dataType: string
+		lineageTag: c30df8c4-c02e-49ac-ba1e-f58cb5a20883
+		sourceLineageTag: nom
+		summarizeBy: none
+		sourceColumn: nom
+
+		annotation SummarizationSetBy = Automatic
+
+	column nom_complet
+		dataType: string
+		lineageTag: 8e182a2d-3b84-40c2-ae97-4442d91b031f
+		sourceLineageTag: nom_complet
+		summarizeBy: none
+		sourceColumn: nom_complet
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_naissance
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 86e10c30-88ba-4c5b-a362-da86b17c4252
+		sourceLineageTag: date_naissance
+		summarizeBy: none
+		sourceColumn: date_naissance
+
+		annotation SummarizationSetBy = Automatic
+
+	column age
+		dataType: int64
+		formatString: 0
+		lineageTag: 8dda07b1-e732-4dc6-ba5a-4d4867a4c240
+		sourceLineageTag: age
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column tranche_age
+		dataType: string
+		lineageTag: 13fc4936-d9a0-41e8-b38f-d22716e5f411
+		sourceLineageTag: tranche_age
+		summarizeBy: none
+		sourceColumn: tranche_age
+
+		annotation SummarizationSetBy = Automatic
+
+	column sexe
+		dataType: string
+		lineageTag: 5c1802d0-5908-4ee2-befe-80afb0fc0e5a
+		sourceLineageTag: sexe
+		summarizeBy: none
+		sourceColumn: sexe
+
+		annotation SummarizationSetBy = Automatic
+
+	column telephone
+		dataType: string
+		lineageTag: 3a5d1115-c181-4acd-b927-9c433964659d
+		sourceLineageTag: telephone
+		summarizeBy: none
+		sourceColumn: telephone
+
+		annotation SummarizationSetBy = Automatic
+
+	column email
+		dataType: string
+		lineageTag: e62a94cb-b29f-4124-bd01-4c3c19d2e814
+		sourceLineageTag: email
+		summarizeBy: none
+		sourceColumn: email
+
+		annotation SummarizationSetBy = Automatic
+
+	column adresse
+		dataType: string
+		lineageTag: 86bca126-3848-4baa-b676-8fc30f9ada05
+		sourceLineageTag: adresse
+		summarizeBy: none
+		sourceColumn: adresse
+
+		annotation SummarizationSetBy = Automatic
+
+	column ville
+		dataType: string
+		lineageTag: a12681da-a3b8-43e9-9b45-bee59d242dee
+		sourceLineageTag: ville
+		summarizeBy: none
+		sourceColumn: ville
+
+		annotation SummarizationSetBy = Automatic
+
+	column pays
+		dataType: string
+		lineageTag: 24089cc5-78c9-46b7-9713-fda7529d33ed
+		sourceLineageTag: pays
+		summarizeBy: none
+		sourceColumn: pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 2c7a1721-27f6-4c35-8486-9057ee6fd0db
+		sourceLineageTag: created_at
+		summarizeBy: none
+		sourceColumn: created_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column updated_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1833f163-66f0-47f1-8bd9-0f93a9f0c64e
+		sourceLineageTag: updated_at
+		summarizeBy: none
+		sourceColumn: updated_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_patient = entity
+		mode: directLake
+		source
+			entityName: dim_patient
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_gold'
+

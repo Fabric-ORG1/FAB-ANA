@@ -1,0 +1,215 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "60deca47-0ff0-8369-4d68-cc2b1dcc2af7",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Ingest_Silver_To_Gold",
+        "dependsOn": []
+      },
+      {
+        "type": "SqlServerStoredProcedure",
+        "typeProperties": {
+          "storedProcedureName": "[ctl].[usp_log_pipeline_activity]",
+          "storedProcedureParameters": {
+            "activity_name": {
+              "value": "Modeling_Gold",
+              "type": "String"
+            },
+            "activity_status": {
+              "value": "SUCCESS",
+              "type": "String"
+            },
+            "end_time": {
+              "value": {
+                "value": "@utcNow()",
+                "type": "Expression"
+              },
+              "type": "DateTime"
+            },
+            "error_message": {
+              "value": null,
+              "type": "String"
+            },
+            "new_watermark": {
+              "value": null,
+              "type": "DateTime"
+            },
+            "old_watermark": {
+              "value": null,
+              "type": "DateTime"
+            },
+            "pipeline_name": {
+              "value": "pl_ingest_silver_to_gold",
+              "type": "String"
+            },
+            "pipeline_run_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "String"
+            },
+            "rows_copied": {
+              "value": null,
+              "type": "Int64"
+            },
+            "source_schema": {
+              "value": null,
+              "type": "String"
+            },
+            "source_table": {
+              "value": null,
+              "type": "String"
+            },
+            "start_time": {
+              "value": {
+                "value": "@utcNow()",
+                "type": "Expression"
+              },
+              "type": "DateTime"
+            }
+          }
+        },
+        "connectionSettings": {
+          "name": "sqldb-ana",
+          "properties": {
+            "type": "FabricSqlDatabase",
+            "typeProperties": {
+              "artifactId": "b0482f6b-03b7-b571-4966-65b7e8d6535b",
+              "workspaceId": "00000000-0000-0000-0000-000000000000"
+            },
+            "externalReferences": {
+              "connection": "bf237e5b-e052-4379-a69d-754033bd270d"
+            },
+            "annotations": []
+          }
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Log_Model_Success",
+        "dependsOn": [
+          {
+            "activity": "Ingest_Silver_To_Gold",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "SqlServerStoredProcedure",
+        "typeProperties": {
+          "storedProcedureName": "[ctl].[usp_log_pipeline_activity]",
+          "storedProcedureParameters": {
+            "activity_name": {
+              "value": "Modeling_Gold",
+              "type": "String"
+            },
+            "activity_status": {
+              "value": "FAILED",
+              "type": "String"
+            },
+            "end_time": {
+              "value": {
+                "value": "@utcNow()",
+                "type": "Expression"
+              },
+              "type": "DateTime"
+            },
+            "error_message": {
+              "value": {
+                "value": "@if(\n    empty(activity('Ingest_Silver_To_Gold').output.result.exitValue),\n    'Notebook failed without JSON output',\n    json(activity('Ingest_Silver_To_Gold').output.result.exitValue).error_message\n)",
+                "type": "Expression"
+              },
+              "type": "String"
+            },
+            "new_watermark": {
+              "value": null,
+              "type": "DateTime"
+            },
+            "old_watermark": {
+              "value": null,
+              "type": "DateTime"
+            },
+            "pipeline_name": {
+              "value": "pl_ingest_silver_to_gold",
+              "type": "String"
+            },
+            "pipeline_run_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "String"
+            },
+            "rows_copied": {
+              "value": null,
+              "type": "Int64"
+            },
+            "source_schema": {
+              "value": null,
+              "type": "String"
+            },
+            "source_table": {
+              "value": null,
+              "type": "String"
+            },
+            "start_time": {
+              "value": {
+                "value": "@utcNow()",
+                "type": "Expression"
+              },
+              "type": "DateTime"
+            }
+          }
+        },
+        "connectionSettings": {
+          "name": "sqldb-ana",
+          "properties": {
+            "type": "FabricSqlDatabase",
+            "typeProperties": {
+              "artifactId": "b0482f6b-03b7-b571-4966-65b7e8d6535b",
+              "workspaceId": "00000000-0000-0000-0000-000000000000"
+            },
+            "externalReferences": {
+              "connection": "bf237e5b-e052-4379-a69d-754033bd270d"
+            },
+            "annotations": []
+          }
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Log_Model_Failure",
+        "dependsOn": [
+          {
+            "activity": "Ingest_Silver_To_Gold",
+            "dependencyConditions": [
+              "Failed"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

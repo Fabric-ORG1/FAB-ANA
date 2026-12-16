@@ -1,0 +1,593 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "Lookup",
+        "typeProperties": {
+          "source": {
+            "type": "FabricSqlDatabaseSource",
+            "sqlReaderQuery": "SELECT\n    pipeline_name,\n    source_schema,\n    source_table,\n    watermark_column,\n    last_watermark\nFROM ctl.pipeline_watermark\nWHERE pipeline_name = 'pl_ingest_his_bronze_to_silver'\nORDER BY source_schema, source_table;",
+            "partitionOption": "None",
+            "queryTimeout": "02:00:00"
+          },
+          "datasetSettings": {
+            "type": "FabricSqlDatabaseTable",
+            "schema": [],
+            "connectionSettings": {
+              "name": "sqldb-ana",
+              "properties": {
+                "type": "FabricSqlDatabase",
+                "typeProperties": {
+                  "artifactId": "b0482f6b-03b7-b571-4966-65b7e8d6535b",
+                  "workspaceId": "00000000-0000-0000-0000-000000000000"
+                },
+                "externalReferences": {
+                  "connection": "bf237e5b-e052-4379-a69d-754033bd270d"
+                },
+                "annotations": []
+              }
+            },
+            "annotations": []
+          },
+          "firstRowOnly": false
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Lookup_List_Tables",
+        "dependsOn": []
+      },
+      {
+        "type": "ForEach",
+        "typeProperties": {
+          "isSequential": true,
+          "items": {
+            "value": "@activity('Lookup_List_Tables').output.value",
+            "type": "Expression"
+          },
+          "activities": [
+            {
+              "type": "Lookup",
+              "typeProperties": {
+                "source": {
+                  "type": "FabricSqlDatabaseSource",
+                  "sqlReaderQuery": {
+                    "value": "@concat(\n'SELECT last_watermark\nFROM ctl.pipeline_watermark\nWHERE pipeline_name = ''', item().pipeline_name,\n''' AND source_schema = ''', item().source_schema,\n''' AND source_table = ''', item().source_table, ''''\n)",
+                    "type": "Expression"
+                  },
+                  "partitionOption": "None",
+                  "queryTimeout": "02:00:00"
+                },
+                "datasetSettings": {
+                  "type": "FabricSqlDatabaseTable",
+                  "schema": [],
+                  "connectionSettings": {
+                    "name": "sqldb-ana",
+                    "properties": {
+                      "type": "FabricSqlDatabase",
+                      "typeProperties": {
+                        "artifactId": "b0482f6b-03b7-b571-4966-65b7e8d6535b",
+                        "workspaceId": "00000000-0000-0000-0000-000000000000"
+                      },
+                      "externalReferences": {
+                        "connection": "bf237e5b-e052-4379-a69d-754033bd270d"
+                      },
+                      "annotations": []
+                    }
+                  },
+                  "annotations": []
+                },
+                "firstRowOnly": true
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "Lookup_Old_Watermark",
+              "dependsOn": []
+            },
+            {
+              "type": "Lookup",
+              "typeProperties": {
+                "source": {
+                  "type": "FabricSqlDatabaseSource",
+                  "sqlReaderQuery": {
+                    "value": "@concat(\n'SELECT MAX(', item().watermark_column, ') AS new_watermark\nFROM ', item().source_schema, '.', item().source_table,\n' WHERE ', item().watermark_column, ' > ''',\nactivity('Lookup_Old_Watermark').output.firstRow.last_watermark, ''''\n)",
+                    "type": "Expression"
+                  },
+                  "partitionOption": "None",
+                  "queryTimeout": "02:00:00"
+                },
+                "datasetSettings": {
+                  "type": "FabricSqlDatabaseTable",
+                  "schema": [],
+                  "connectionSettings": {
+                    "name": "sqldb-ana",
+                    "properties": {
+                      "type": "FabricSqlDatabase",
+                      "typeProperties": {
+                        "artifactId": "b0482f6b-03b7-b571-4966-65b7e8d6535b",
+                        "workspaceId": "00000000-0000-0000-0000-000000000000"
+                      },
+                      "externalReferences": {
+                        "connection": "bf237e5b-e052-4379-a69d-754033bd270d"
+                      },
+                      "annotations": []
+                    }
+                  },
+                  "annotations": []
+                }
+              },
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "Lookup_New_Watermark",
+              "dependsOn": [
+                {
+                  "activity": "Lookup_Old_Watermark",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "IfCondition",
+              "typeProperties": {
+                "expression": {
+                  "value": "@and(\n  not(empty(activity('Lookup_New_Watermark').output.firstRow)),\n  not(empty(activity('Lookup_New_Watermark').output.firstRow.new_watermark))\n)",
+                  "type": "Expression"
+                },
+                "ifTrueActivities": [
+                  {
+                    "type": "SqlServerStoredProcedure",
+                    "typeProperties": {
+                      "storedProcedureName": "[ctl].[usp_refresh_pipeline_watermark]",
+                      "storedProcedureParameters": {
+                        "pipeline_name": {
+                          "value": {
+                            "value": "@item().pipeline_name",
+                            "type": "Expression"
+                          },
+                          "type": "String"
+                        },
+                        "source_schema": {
+                          "value": {
+                            "value": "@item().source_schema",
+                            "type": "Expression"
+                          },
+                          "type": "String"
+                        },
+                        "source_table": {
+                          "value": {
+                            "value": "@item().source_table",
+                            "type": "Expression"
+                          },
+                          "type": "String"
+                        },
+                        "watermark_column": {
+                          "value": {
+                            "value": "@item().watermark_column",
+                            "type": "Expression"
+                          },
+                          "type": "String"
+                        }
+                      }
+                    },
+                    "connectionSettings": {
+                      "name": "sqldb-ana",
+                      "properties": {
+                        "type": "FabricSqlDatabase",
+                        "typeProperties": {
+                          "artifactId": "b0482f6b-03b7-b571-4966-65b7e8d6535b",
+                          "workspaceId": "00000000-0000-0000-0000-000000000000"
+                        },
+                        "externalReferences": {
+                          "connection": "bf237e5b-e052-4379-a69d-754033bd270d"
+                        },
+                        "annotations": []
+                      }
+                    },
+                    "policy": {
+                      "timeout": "0.12:00:00",
+                      "retry": 0,
+                      "retryIntervalInSeconds": 30,
+                      "secureInput": false,
+                      "secureOutput": false
+                    },
+                    "name": "SP_Update_Watermark",
+                    "dependsOn": [
+                      {
+                        "activity": "Ingest_Bronze_To_Silver",
+                        "dependencyConditions": [
+                          "Succeeded"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SqlServerStoredProcedure",
+                    "typeProperties": {
+                      "storedProcedureName": "[ctl].[usp_log_pipeline_activity]",
+                      "storedProcedureParameters": {
+                        "activity_name": {
+                          "value": "Ingest_From_Bronze_To_Silver",
+                          "type": "String"
+                        },
+                        "activity_status": {
+                          "value": "SUCCESS",
+                          "type": "String"
+                        },
+                        "end_time": {
+                          "value": {
+                            "value": "@utcNow()",
+                            "type": "Expression"
+                          },
+                          "type": "DateTime"
+                        },
+                        "error_message": {
+                          "value": null,
+                          "type": "String"
+                        },
+                        "new_watermark": {
+                          "value": {
+                            "value": "@activity('Lookup_New_Watermark').output.firstRow.new_watermark",
+                            "type": "Expression"
+                          },
+                          "type": "DateTime"
+                        },
+                        "old_watermark": {
+                          "value": {
+                            "value": "@activity('Lookup_Old_Watermark').output.firstRow.last_watermark",
+                            "type": "Expression"
+                          },
+                          "type": "DateTime"
+                        },
+                        "pipeline_name": {
+                          "value": "pl_ingest_his_bronze_to_silver",
+                          "type": "String"
+                        },
+                        "pipeline_run_id": {
+                          "value": {
+                            "value": "@pipeline().RunId",
+                            "type": "Expression"
+                          },
+                          "type": "String"
+                        },
+                        "rows_copied": {
+                          "value": {
+                            "value": "@if(\n    empty(activity('Ingest_Bronze_To_Silver').output.result.exitValue),\n    0,\n    json(activity('Ingest_Bronze_To_Silver').output.result.exitValue).silver_count\n)",
+                            "type": "Expression"
+                          },
+                          "type": "Int64"
+                        },
+                        "source_schema": {
+                          "value": {
+                            "value": "@item().source_schema",
+                            "type": "Expression"
+                          },
+                          "type": "String"
+                        },
+                        "source_table": {
+                          "value": {
+                            "value": "@item().source_table",
+                            "type": "Expression"
+                          },
+                          "type": "String"
+                        },
+                        "start_time": {
+                          "value": {
+                            "value": "@utcNow()",
+                            "type": "Expression"
+                          },
+                          "type": "DateTime"
+                        }
+                      }
+                    },
+                    "connectionSettings": {
+                      "name": "sqldb-ana",
+                      "properties": {
+                        "type": "FabricSqlDatabase",
+                        "typeProperties": {
+                          "artifactId": "b0482f6b-03b7-b571-4966-65b7e8d6535b",
+                          "workspaceId": "00000000-0000-0000-0000-000000000000"
+                        },
+                        "externalReferences": {
+                          "connection": "bf237e5b-e052-4379-a69d-754033bd270d"
+                        },
+                        "annotations": []
+                      }
+                    },
+                    "policy": {
+                      "timeout": "0.12:00:00",
+                      "retry": 0,
+                      "retryIntervalInSeconds": 30,
+                      "secureInput": false,
+                      "secureOutput": false
+                    },
+                    "name": "Log_Copy_Success",
+                    "dependsOn": [
+                      {
+                        "activity": "SP_Update_Watermark",
+                        "dependencyConditions": [
+                          "Succeeded"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "SqlServerStoredProcedure",
+                    "typeProperties": {
+                      "storedProcedureName": "[ctl].[usp_log_pipeline_activity]",
+                      "storedProcedureParameters": {
+                        "activity_name": {
+                          "value": "Ingest_From_Bronze_To_Silver",
+                          "type": "String"
+                        },
+                        "activity_status": {
+                          "value": "FAILED",
+                          "type": "String"
+                        },
+                        "end_time": {
+                          "value": {
+                            "value": "@utcNow()",
+                            "type": "Expression"
+                          },
+                          "type": "DateTime"
+                        },
+                        "error_message": {
+                          "value": {
+                            "value": "@if(\n    empty(activity('Ingest_Bronze_To_Silver').output.result.exitValue),\n    'Notebook failed without JSON output',\n    json(activity('Ingest_Bronze_To_Silver').output.result.exitValue).error_message\n)",
+                            "type": "Expression"
+                          },
+                          "type": "String"
+                        },
+                        "new_watermark": {
+                          "value": null,
+                          "type": "DateTime"
+                        },
+                        "old_watermark": {
+                          "value": {
+                            "value": "@activity('Lookup_Old_Watermark').output.firstRow.last_watermark",
+                            "type": "Expression"
+                          },
+                          "type": "DateTime"
+                        },
+                        "pipeline_name": {
+                          "value": "pl_ingest_his_bronze_to_silver",
+                          "type": "String"
+                        },
+                        "pipeline_run_id": {
+                          "value": {
+                            "value": "@pipeline().RunId",
+                            "type": "Expression"
+                          },
+                          "type": "String"
+                        },
+                        "rows_copied": {
+                          "value": null,
+                          "type": "Int64"
+                        },
+                        "source_schema": {
+                          "value": {
+                            "value": "@item().source_schema",
+                            "type": "Expression"
+                          },
+                          "type": "String"
+                        },
+                        "source_table": {
+                          "value": {
+                            "value": "@item().source_table",
+                            "type": "Expression"
+                          },
+                          "type": "String"
+                        },
+                        "start_time": {
+                          "value": {
+                            "value": "@utcNow()",
+                            "type": "Expression"
+                          },
+                          "type": "DateTime"
+                        }
+                      }
+                    },
+                    "connectionSettings": {
+                      "name": "sqldb-ana",
+                      "properties": {
+                        "type": "FabricSqlDatabase",
+                        "typeProperties": {
+                          "artifactId": "b0482f6b-03b7-b571-4966-65b7e8d6535b",
+                          "workspaceId": "00000000-0000-0000-0000-000000000000"
+                        },
+                        "externalReferences": {
+                          "connection": "bf237e5b-e052-4379-a69d-754033bd270d"
+                        },
+                        "annotations": []
+                      }
+                    },
+                    "policy": {
+                      "timeout": "0.12:00:00",
+                      "retry": 0,
+                      "retryIntervalInSeconds": 30,
+                      "secureInput": false,
+                      "secureOutput": false
+                    },
+                    "name": "Log_Copy_Failure",
+                    "dependsOn": [
+                      {
+                        "activity": "Ingest_Bronze_To_Silver",
+                        "dependencyConditions": [
+                          "Failed"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "TridentNotebook",
+                    "typeProperties": {
+                      "notebookId": "243f27ef-92b9-96c0-42ae-fa3edf09a2db",
+                      "workspaceId": "00000000-0000-0000-0000-000000000000",
+                      "parameters": {
+                        "table_name": {
+                          "value": {
+                            "value": "@item().source_table",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        },
+                        "primary_key": {
+                          "value": {
+                            "value": "@concat(toLower(item().source_table), '_id')",
+                            "type": "Expression"
+                          },
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "policy": {
+                      "timeout": "0.12:00:00",
+                      "retry": 0,
+                      "retryIntervalInSeconds": 30,
+                      "secureInput": false,
+                      "secureOutput": false
+                    },
+                    "name": "Ingest_Bronze_To_Silver",
+                    "dependsOn": []
+                  }
+                ],
+                "ifFalseActivities": [
+                  {
+                    "type": "SqlServerStoredProcedure",
+                    "typeProperties": {
+                      "storedProcedureName": "[ctl].[usp_log_pipeline_activity]",
+                      "storedProcedureParameters": {
+                        "activity_name": {
+                          "value": "No_Data",
+                          "type": "String"
+                        },
+                        "activity_status": {
+                          "value": "NO_DATA",
+                          "type": "String"
+                        },
+                        "end_time": {
+                          "value": {
+                            "value": "@utcNow()",
+                            "type": "Expression"
+                          },
+                          "type": "DateTime"
+                        },
+                        "error_message": {
+                          "value": null,
+                          "type": "String"
+                        },
+                        "new_watermark": {
+                          "value": null,
+                          "type": "DateTime"
+                        },
+                        "old_watermark": {
+                          "value": {
+                            "value": "@activity('Lookup_Old_Watermark').output.firstRow.last_watermark",
+                            "type": "Expression"
+                          },
+                          "type": "DateTime"
+                        },
+                        "pipeline_name": {
+                          "value": "pl_ingest_his_bronze_to_silver",
+                          "type": "String"
+                        },
+                        "pipeline_run_id": {
+                          "value": {
+                            "value": "@pipeline().RunId",
+                            "type": "Expression"
+                          },
+                          "type": "String"
+                        },
+                        "rows_copied": {
+                          "value": "0",
+                          "type": "Int64"
+                        },
+                        "source_schema": {
+                          "value": {
+                            "value": "@item().source_schema",
+                            "type": "Expression"
+                          },
+                          "type": "String"
+                        },
+                        "source_table": {
+                          "value": {
+                            "value": "@item().source_table",
+                            "type": "Expression"
+                          },
+                          "type": "String"
+                        },
+                        "start_time": {
+                          "value": {
+                            "value": "@utcNow()",
+                            "type": "Expression"
+                          },
+                          "type": "DateTime"
+                        }
+                      }
+                    },
+                    "connectionSettings": {
+                      "name": "sqldb-ana",
+                      "properties": {
+                        "type": "FabricSqlDatabase",
+                        "typeProperties": {
+                          "artifactId": "b0482f6b-03b7-b571-4966-65b7e8d6535b",
+                          "workspaceId": "00000000-0000-0000-0000-000000000000"
+                        },
+                        "externalReferences": {
+                          "connection": "bf237e5b-e052-4379-a69d-754033bd270d"
+                        },
+                        "annotations": []
+                      }
+                    },
+                    "policy": {
+                      "timeout": "0.12:00:00",
+                      "retry": 0,
+                      "retryIntervalInSeconds": 30,
+                      "secureInput": false,
+                      "secureOutput": false
+                    },
+                    "name": "Log_No_Data",
+                    "dependsOn": []
+                  }
+                ]
+              },
+              "name": "If_Has_New_Data",
+              "dependsOn": [
+                {
+                  "activity": "Lookup_New_Watermark",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "name": "ForEach_Table",
+        "dependsOn": [
+          {
+            "activity": "Lookup_List_Tables",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

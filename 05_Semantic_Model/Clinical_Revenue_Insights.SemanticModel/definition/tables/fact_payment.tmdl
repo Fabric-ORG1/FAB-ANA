@@ -1,0 +1,131 @@
+table fact_payment
+	lineageTag: a7772b25-0f8e-4365-8afd-6058c50f88bf
+	sourceLineageTag: [gold].[fact_payment]
+
+	column payment_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 38fdcbc7-0ad2-4011-807d-e47b38c4c024
+		sourceLineageTag: payment_id
+		summarizeBy: sum
+		sourceColumn: payment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sejour_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 5e339735-f580-4732-b154-7fb890a4f6d7
+		sourceLineageTag: sejour_key
+		summarizeBy: sum
+		sourceColumn: sejour_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column sejour_id
+		dataType: int64
+		formatString: 0
+		lineageTag: a09c5a5c-9c61-4996-a05f-6240e9a9c4d1
+		sourceLineageTag: sejour_id
+		summarizeBy: sum
+		sourceColumn: sejour_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_payment_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 74ded185-b5cd-478f-b98c-2bbfcf5968b1
+		sourceLineageTag: date_payment_key
+		summarizeBy: none
+		sourceColumn: date_payment_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column patient_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 93ffaf5e-9856-480d-946b-591e54ed8272
+		sourceLineageTag: patient_key
+		summarizeBy: none
+		sourceColumn: patient_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column clinique_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 2ee41cfe-7f2b-41d2-9a85-f836c76b91f5
+		sourceLineageTag: clinique_key
+		summarizeBy: none
+		sourceColumn: clinique_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 9c072ccc-92e4-4d1e-9945-655b3ce751c7
+		sourceLineageTag: service_key
+		summarizeBy: none
+		sourceColumn: service_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column medecin_key
+		dataType: int64
+		formatString: 0
+		lineageTag: dfe0d133-3ae0-4342-8d61-c1f5cbddb39b
+		sourceLineageTag: medecin_key
+		summarizeBy: none
+		sourceColumn: medecin_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column mode_paiement_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 31c9b2a1-aa4d-44f0-9edc-2ed1d312f79a
+		sourceLineageTag: mode_paiement_key
+		summarizeBy: none
+		sourceColumn: mode_paiement_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_reference
+		dataType: string
+		lineageTag: 247986fc-e14f-446b-8faa-91f99f292762
+		sourceLineageTag: payment_reference
+		summarizeBy: none
+		sourceColumn: payment_reference
+
+		annotation SummarizationSetBy = Automatic
+
+	column montant_payment
+		dataType: double
+		lineageTag: 6c276943-892a-4e71-b9b9-00fc7016a36d
+		sourceLineageTag: montant_payment
+		summarizeBy: sum
+		sourceColumn: montant_payment
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column nb_payments
+		dataType: int64
+		formatString: 0
+		lineageTag: a570aa44-4690-4573-8668-382f0978213f
+		sourceLineageTag: nb_payments
+		summarizeBy: sum
+		sourceColumn: nb_payments
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_payment = entity
+		mode: directLake
+		source
+			entityName: fact_payment
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_gold'
+

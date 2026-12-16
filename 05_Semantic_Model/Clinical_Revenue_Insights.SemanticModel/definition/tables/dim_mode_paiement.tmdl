@@ -1,0 +1,48 @@
+table dim_mode_paiement
+	lineageTag: a30423a6-32b2-4612-8189-0a591e4f5959
+	sourceLineageTag: [gold].[dim_mode_paiement]
+
+	column mode_paiement_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 857189e0-1ee9-4600-aba8-8966eff5b975
+		sourceLineageTag: mode_paiement_key
+		summarizeBy: none
+		sourceColumn: mode_paiement_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column methode
+		dataType: string
+		lineageTag: 9648da38-e692-4304-97ef-e92b23e17d80
+		sourceLineageTag: methode
+		summarizeBy: none
+		sourceColumn: methode
+
+		annotation SummarizationSetBy = Automatic
+
+	column statut_payment
+		dataType: string
+		lineageTag: 3223797e-41b7-4551-8128-9c01d2f4e7c3
+		sourceLineageTag: statut_payment
+		summarizeBy: none
+		sourceColumn: statut_payment
+
+		annotation SummarizationSetBy = Automatic
+
+	column devise
+		dataType: string
+		lineageTag: 7658028d-7b91-4299-a6a5-0853f9966445
+		sourceLineageTag: devise
+		summarizeBy: none
+		sourceColumn: devise
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_mode_paiement = entity
+		mode: directLake
+		source
+			entityName: dim_mode_paiement
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_gold'
+

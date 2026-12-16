@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Clinical_Revenue_Insights"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "0e151ddb-e5f4-b2ec-4439-2cce65e142fe"
+  }
+}

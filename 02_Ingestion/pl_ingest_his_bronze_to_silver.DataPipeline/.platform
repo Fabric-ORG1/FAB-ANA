@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_ingest_his_bronze_to_silver"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f60f2372-6315-9336-4bf6-e75e89a73461"
+  }
+}

@@ -1,0 +1,79 @@
+table dim_service
+	lineageTag: 1a3d08bd-1ad5-45fe-8d9e-bddddd86da33
+	sourceLineageTag: [gold].[dim_service]
+
+	column service_key
+		dataType: int64
+		formatString: 0
+		lineageTag: fd1e5fe4-2a39-484c-8240-6ee6f41c7de1
+		sourceLineageTag: service_key
+		summarizeBy: none
+		sourceColumn: service_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 279ec699-193e-40e2-a9d6-da7b9792e1ff
+		sourceLineageTag: service_id
+		summarizeBy: none
+		sourceColumn: service_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column clinique_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 3bf9d696-e499-4279-8fca-d5a5516e5ebc
+		sourceLineageTag: clinique_id
+		summarizeBy: none
+		sourceColumn: clinique_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_code
+		dataType: string
+		lineageTag: e998a6ea-cd8e-44a0-941c-fcc15869ad23
+		sourceLineageTag: service_code
+		summarizeBy: none
+		sourceColumn: service_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_nom
+		dataType: string
+		lineageTag: f752406e-5789-42ac-a1fd-6751f5685738
+		sourceLineageTag: service_nom
+		summarizeBy: none
+		sourceColumn: service_nom
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 4be32136-5711-4e99-a129-332e0197a657
+		sourceLineageTag: created_at
+		summarizeBy: none
+		sourceColumn: created_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column updated_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: beb6d5b8-dbfb-4732-bacd-3ee933a9bb22
+		sourceLineageTag: updated_at
+		summarizeBy: none
+		sourceColumn: updated_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_service = entity
+		mode: directLake
+		source
+			entityName: dim_service
+			schemaName: gold
+			expressionSource: 'DirectLake - lh_gold'
+
